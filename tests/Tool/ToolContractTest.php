@@ -43,8 +43,8 @@ class ToolContractTest extends TestCase
 	}
 
 	/**
-	 * Es gibt genau die zwölf lesenden Werkzeuge der Ausbaustufe 1 und die
-	 * zehn schreibenden der Ausbaustufe 3.
+	 * Es gibt genau die zwölf lesenden Werkzeuge der Ausbaustufe 1, die
+	 * zehn schreibenden der Ausbaustufe 3 und newsletter_count.
 	 */
 	public function testAllToolsPresent(): void
 	{
@@ -56,7 +56,7 @@ class ToolContractTest extends TestCase
 
 		sort($names);
 
-		$this->assertSame(array('article_list', 'content_create', 'content_list', 'content_update', 'dca_describe', 'file_list', 'file_meta_update', 'file_upload', 'news_create', 'news_get', 'news_search', 'news_update', 'page_tree', 'preview_url', 'publish_toggle', 'record_delete', 'record_get', 'record_history', 'record_list', 'record_restore', 'record_save', 'site_info'), $names);
+		$this->assertSame(array('article_list', 'content_create', 'content_list', 'content_update', 'dca_describe', 'file_list', 'file_meta_update', 'file_upload', 'news_create', 'news_get', 'news_search', 'news_update', 'newsletter_count', 'page_tree', 'preview_url', 'publish_toggle', 'record_delete', 'record_get', 'record_history', 'record_list', 'record_restore', 'record_save', 'site_info'), $names);
 	}
 
 	/**
