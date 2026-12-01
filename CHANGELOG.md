@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 0.6.0 (2026-12-01)
+
+* Add: Lesendes Werkzeug `newsletter_count` zählt die aktiven, inaktiven und alle Abonnenten je Newsletter-Verteiler; es liefert nur Zahlen, `tl_newsletter_recipients` bleibt gesperrt. Es gelten Modulrecht und Verteilerfreigaben wie bei `tl_newsletter_channel`
+
 ## Version 0.5.2 (2026-11-04)
 
 * Add: System → Claude-Verbindungen zeigt aufklappbar die Adresse für den Konnektor, die Schritte in claude.ai und die bekannten Fehlerbilder beim Verbinden
