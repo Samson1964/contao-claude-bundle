@@ -80,10 +80,31 @@ class BackendEnvironment
 
 		$this->apply($get, $post);
 
+		// Input::setGet() schreibt in Contao 5.7 nur in $_GET und das Attribut _contao_input,
+		// nicht in $request->query. Callbacks, die $request->query lesen (etwa
+		// contao-changelanguage bei act=edit, Issue #2), sähen sonst keine GET-Werte.
+		$query = null;
+
+		if (null !== $request) {
+			$query = $request->query->all();
+
+			foreach ($get as $name => $value) {
+				if (null === $value) {
+					$request->query->remove($name);
+				} else {
+					$request->query->set($name, (string) $value);
+				}
+			}
+		}
+
 		try {
 			return $action();
 		} finally {
 			$this->apply(array_fill_keys(array_keys($get), null), array_fill_keys(array_keys($post), null));
+
+			if (null !== $request && null !== $query) {
+				$request->query->replace($query);
+			}
 		}
 	}
 

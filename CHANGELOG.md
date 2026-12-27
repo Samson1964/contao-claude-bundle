@@ -2,6 +2,7 @@
 
 ## Unveröffentlicht
 
+* Fix: Beim Schreiben stehen die GET-Werte (act, id, do) auch im Request-Query, wie in einer echten Backend-Anfrage; Erweiterungen, die `$request->query` lesen (etwa contao-changelanguage), sehen diese Werte dadurch wie im Backend (Issue #2)
 * Fix: Schreiben scheiterte für Administratoren, wenn vor der Anmeldung schon `BackendUser::getInstance()` aufgerufen worden war (Issue #4): Die Anmeldung setzt die gemeinsame Instanz jetzt auf den angemeldeten Benutzer und die Abmeldung leert sie
 
 ## Version 0.6.0 (2026-12-01)
