@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+* Fix: Schreiben scheiterte für Administratoren, wenn vor der Anmeldung schon `BackendUser::getInstance()` aufgerufen worden war (Issue #4): Die Anmeldung setzt die gemeinsame Instanz jetzt auf den angemeldeten Benutzer und die Abmeldung leert sie
+
 ## Version 0.6.0 (2026-12-01)
 
 * Add: Lesendes Werkzeug `newsletter_count` zählt die aktiven, inaktiven und alle Abonnenten je Newsletter-Verteiler; es liefert nur Zahlen, `tl_newsletter_recipients` bleibt gesperrt. Es gelten Modulrecht und Verteilerfreigaben wie bei `tl_newsletter_channel`

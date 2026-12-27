@@ -94,11 +94,14 @@ class BackendUserLogin
 
 		$this->tokenStorage->setToken(new UsernamePasswordToken($user, self::FIREWALL, $user->getRoles()));
 
+		// Eine vorab erzeugte leere Instanz (Issue #4) würde sonst BackendUser::getInstance() überdecken
+		BackendUserInstance::publish($user);
+
 		return $user;
 	}
 
 	/**
-	 * Entfernt das Token wieder aus dem Speicher.
+	 * Entfernt das Token und die gemeinsame BackendUser-Instanz wieder.
 	 *
 	 * Bei PHP-FPM endet der Prozess ohnehin mit der Anfrage; unter einem
 	 * langlebigen Prozess (etwa im Test) bliebe der Benutzer sonst angemeldet.
@@ -106,5 +109,6 @@ class BackendUserLogin
 	public function logout(): void
 	{
 		$this->tokenStorage->setToken(null);
+		BackendUserInstance::clear();
 	}
 }
