@@ -181,6 +181,11 @@ class RecordWriter
 		$this->guard($tool, $table, static fn (): int => $id, array_keys($values), function () use ($table, $id, $values): void {
 			$dca = $this->assertWritable($table, 'update');
 			$row = $this->loadRow($table, $id);
+
+			if (!ProductTable::allowsRow($table, $row)) {
+				throw new ToolCallException(sprintf('Datensatz %d in %s ist eine Variante oder Sprachfassung und lässt sich über Claude nicht ändern. Bitte das Hauptprodukt angeben.', $id, $table));
+			}
+
 			$this->assertFieldsWritable($table, $dca, $values, false);
 
 			$parentTable = $this->getRowParentTable($dca, $row);
@@ -311,6 +316,11 @@ class RecordWriter
 		$this->guard($tool, $table, static fn (): int => $id, array('version '.$version), function () use ($table, $id, $version): void {
 			$dca = $this->assertWritable($table, 'update');
 			$row = $this->loadRow($table, $id);
+
+			// Eine ganze Version zurückzuschreiben umginge die Feldliste für Produkte
+			if (ProductTable::isProductTable($table)) {
+				throw new ToolCallException('Produkte lassen sich über Claude nicht auf eine frühere Version zurücksetzen.');
+			}
 
 			if (!($dca['config']['enableVersioning'] ?? false)) {
 				throw new ToolCallException(sprintf('%s führt keine Versionen.', $table));
@@ -604,8 +614,12 @@ class RecordWriter
 
 		$driver = (string) ($dca['config']['dataContainer'] ?? '');
 
-		if (!\in_array($driver, array('Table', 'Contao\DC_Table'), true)) {
+		if (!\in_array($driver, array('Table', 'Contao\DC_Table'), true) && !ProductTable::allowsDriver($table, $driver)) {
 			throw new ToolCallException(sprintf('%s wird nicht mit DC_Table bearbeitet und lässt sich deshalb nicht über Claude schreiben.', $table));
+		}
+
+		if (!ProductTable::allowsOperation($table, $operation)) {
+			throw new ToolCallException(sprintf('%s lässt sich über Claude nur ändern, nicht anlegen oder löschen. Produkte legt man im Backend an.', $table));
 		}
 
 		if ($dca['config']['notEditable'] ?? false) {
@@ -646,6 +660,8 @@ class RecordWriter
 				$errors[] = sprintf('%s: gibt es in %s nicht.', $field, $table);
 			} elseif (!isset($readable[$field])) {
 				$errors[] = sprintf('%s: ist für Claude gesperrt.', $field);
+			} elseif (!ProductTable::allowsField($table, $field)) {
+				$errors[] = sprintf('%s: lässt sich bei Produkten über Claude nur für Texte und Meta-Felder setzen (%s).', $field, implode(', ', ProductTable::WRITABLE_FIELDS));
 			} elseif (isset(self::PUBLISH_FIELDS[$field]) && !$isPublish) {
 				$errors[] = sprintf('%s: Sichtbarkeit wird nur mit publish_toggle geändert%s.', $field, $this->settings->isPublishEnabled() ? '' : ', und das ist für Claude nicht freigegeben');
 			} elseif (!$this->permissions->canEditField($table, $field, $config)) {

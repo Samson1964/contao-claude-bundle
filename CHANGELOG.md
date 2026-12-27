@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+* Add: Isotope-Produkte (`tl_iso_product`) lassen sich über `record_save` bzw. `record_update` ändern, aber nur Texte und Meta-Felder (`name`, `teaser`, `description`, `meta_title`, `meta_description`, `meta_keywords`) an bestehenden Hauptprodukten; Varianten, Sprachfassungen, Anlegen, Löschen, Veröffentlichen und Zurücksetzen bleiben gesperrt (Issue #3)
+
 ## Version 0.6.1 (2026-12-27)
 
 * Fix: Beim Schreiben stehen die GET-Werte (act, id, do) auch im Request-Query, wie in einer echten Backend-Anfrage; Erweiterungen, die `$request->query` lesen (etwa contao-changelanguage), sehen diese Werte dadurch wie im Backend (Issue #2)
